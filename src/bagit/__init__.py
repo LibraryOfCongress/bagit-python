@@ -885,7 +885,11 @@ class Bag(object):
         args = (
             (
                 self.path,
-                self.normalized_filesystem_names.get(rel_path, rel_path),
+                # The filesystem lookup table is keyed by the normalized name so
+                # this works whichever normalization form the manifest used:
+                self.normalized_filesystem_names.get(
+                    normalize_unicode(rel_path), rel_path
+                ),
                 hashes,
                 self.algorithms,
             )

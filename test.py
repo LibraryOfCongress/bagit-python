@@ -978,6 +978,34 @@ Tag-File-Character-Encoding: UTF-8
         bag = bagit.Bag(self.tmpdir)
         self.assertTrue(bag.is_valid())
 
+    def test_filename_unicode_normalization_nfd_manifest_nfc_filesystem(self):
+        # The reverse of the test above: the manifest records the NFD form
+        # (e.g. the bag was created on HFS+) and the payload was later copied
+        # by a tool which wrote NFC filenames. Completeness checking compares
+        # normalized names, so checksum validation must find the file too:
+
+        test_filename = "Núñez Papers.txt"
+        test_filename_nfd = unicodedata.normalize("NFD", test_filename)
+        test_filename_nfc = unicodedata.normalize("NFC", test_filename)
+
+        os.makedirs(j(self.tmpdir, "unicode-normalization"))
+
+        with open(j(self.tmpdir, "unicode-normalization", test_filename_nfd), "w") as f:
+            f.write("This is a test filename written using NFD normalization\n")
+
+        bag = bagit.make_bag(self.tmpdir)
+
+        # Rename the payload file to NFC, leaving the NFD manifest untouched:
+        payload_dir = j(self.tmpdir, "data", "unicode-normalization")
+        os.rename(j(payload_dir, test_filename_nfd), j(payload_dir, test_filename_nfc))
+
+        if os.listdir(payload_dir) != [test_filename_nfc]:
+            self.skipTest("filesystem does not preserve the normalization form")
+
+        bag = bagit.Bag(self.tmpdir)
+        bag.validate()
+        self.assertTrue(bag.is_valid())
+
     def test_open_bag_with_missing_bagit_txt(self):
         bagit.make_bag(self.tmpdir)
 
