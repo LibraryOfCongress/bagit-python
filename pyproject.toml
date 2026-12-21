@@ -32,6 +32,10 @@ Homepage = "https://libraryofcongress.github.io/bagit-python/"
 [tool.ruff]
 target-version = "py38"
 
+[tool.ruff.lint]
+# The default rule set of Ruff before 0.16, which the code is written against:
+select = ["E4", "E7", "E9", "F"]
+
 [tool.isort]
 line_length = 110
 default_section = "THIRDPARTY"
